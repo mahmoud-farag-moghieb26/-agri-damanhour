@@ -1,0 +1,211 @@
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>أجري دمنهور التعليمية</title>
+<style>
+:root{
+--green:#168044;
+--dark:#105c32;
+--light:#eaf8ee;
+--yellow:#f5ce38;
+}
+*{box-sizing:border-box}
+body{
+margin:0;
+font-family:Tahoma,Arial,sans-serif;
+background:#f5faf6;
+color:#183326;
+}
+header{
+background:var(--green);
+color:white;
+padding:24px 16px;
+text-align:center;
+border-bottom:5px solid var(--yellow);
+}
+header h1{margin:0 0 9px;font-size:27px}
+header p{margin:0;font-size:14px}
+.container{max-width:1050px;margin:auto;padding:18px}
+.welcome{
+background:white;padding:20px;border-radius:16px;
+margin:16px 0;box-shadow:0 3px 14px #0000000c;
+}
+h2{color:var(--dark)}
+.years{
+display:grid;grid-template-columns:repeat(2,1fr);
+gap:12px;margin:18px 0;
+}
+.year{
+background:white;border:2px solid #dceee1;
+border-radius:14px;padding:20px 10px;
+text-align:center;cursor:pointer;
+font-weight:bold;color:var(--dark);
+}
+.year.active,.year:hover{
+background:var(--light);border-color:var(--green);
+}
+.subjects{
+display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));
+gap:12px;
+}
+.subject{
+background:white;border-radius:14px;padding:20px 12px;
+text-align:center;border-bottom:4px solid var(--yellow);
+cursor:pointer;box-shadow:0 2px 10px #0000000a;
+font-weight:bold;
+}
+button{
+background:var(--green);color:white;border:0;
+padding:12px 18px;border-radius:10px;
+font-size:15px;cursor:pointer;margin:5px;
+}
+button:hover{background:var(--dark)}
+input,textarea,select{
+width:100%;padding:12px;margin:7px 0;
+border:1px solid #cbdccf;border-radius:9px;
+font-family:inherit;font-size:15px;
+}
+.panel{
+display:none;background:white;padding:18px;
+border-radius:15px;margin-top:20px;
+}
+.panel h3{color:var(--dark)}
+.item{
+background:var(--light);padding:13px;
+margin:8px 0;border-radius:9px;
+}
+footer{
+text-align:center;padding:25px;color:#66806e;
+font-size:13px;
+}
+.back{background:#6c8172}
+.hidden{display:none}
+</style>
+</head>
+<body>
+
+<header>
+<h1>🌱 أجري دمنهور</h1>
+<p>منصة كلية الزراعة التعليمية – الفرق الأربع</p>
+<p style="margin-top:10px;color:#ffe78a">
+بواسطة المهندس محمود فرج مغيب
+</p>
+</header>
+
+<main class="container">
+
+<section class="welcome">
+<h2>أهلاً بيك في أجري دمنهور 👋</h2>
+<p>كل محاضراتك وموادك وسكاشنك وتقييماتك في مكان واحد.</p>
+</section>
+
+<h2>📚 اختر الفرقة الدراسية</h2>
+<div class="years">
+<div class="year active" onclick="chooseYear(1,this)">الفرقة الأولى</div>
+<div class="year" onclick="chooseYear(2,this)">الفرقة الثانية</div>
+<div class="year" onclick="chooseYear(3,this)">الفرقة الثالثة</div>
+<div class="year" onclick="chooseYear(4,this)">الفرقة الرابعة</div>
+</div>
+
+<h2>📖 المواد الدراسية</h2>
+<div id="subjects" class="subjects">
+<div class="subject" onclick="openSubject('مادة تجريبية')">
+📗 مادة تجريبية
+</div>
+</div>
+
+<section id="details" class="panel">
+<button class="back" onclick="closeSubject()">رجوع</button>
+<h2 id="subjectName">المادة</h2>
+<div class="item">📄 المحاضرات</div>
+<div class="item">🧪 السكاشن العملية</div>
+<div class="item">📝 التقييمات</div>
+<div class="item">🎥 فيديوهات الشرح</div>
+<div class="item">📘 وصف وتفاصيل المادة</div>
+</section>
+
+<section class="welcome">
+<h2>📢 الإعلانات</h2>
+<div id="announcements">لا توجد إعلانات حالياً.</div>
+</section>
+
+<section class="welcome">
+<h2>🔐 لوحة المشرف</h2>
+<p>دخول إدارة المنصة مخصص للمشرف فقط.</p>
+<button onclick="adminLogin()">دخول المشرف</button>
+<div id="adminPanel" class="panel">
+<h3>إدارة المنصة</h3>
+<p>هذه واجهة أولية. لم يتم تفعيل الحفظ السحابي بعد.</p>
+<input id="newSubject" placeholder="اسم المادة الجديدة">
+<select id="newYear">
+<option value="1">الفرقة الأولى</option>
+<option value="2">الفرقة الثانية</option>
+<option value="3">الفرقة الثالثة</option>
+<option value="4">الفرقة الرابعة</option>
+</select>
+<button onclick="addSubject()">إضافة مادة تجريبية</button>
+<div id="adminSubjects"></div>
+</div>
+</section>
+
+</main>
+
+<footer>
+جميع الحقوق محفوظة © أجري دمنهور
+</footer>
+
+<script>
+let currentYear=1;
+let subjects=[];
+
+function chooseYear(year,element){
+currentYear=year;
+document.querySelectorAll('.year').forEach(x=>x.classList.remove('active'));
+element.classList.add('active');
+renderSubjects();
+}
+
+function renderSubjects(){
+let area=document.getElementById('subjects');
+let list=subjects.filter(s=>s.year===currentYear);
+area.innerHTML=list.length?'':'<div class="item">لا توجد مواد مضافة لهذه الفرقة بعد.</div>';
+list.forEach(s=>{
+let d=document.createElement('div');
+d.className='subject';
+d.textContent='📗 '+s.name;
+d.onclick=()=>openSubject(s.name);
+area.appendChild(d);
+});
+}
+
+function openSubject(name){
+document.getElementById('subjectName').textContent=name;
+document.getElementById('details').style.display='block';
+document.getElementById('details').scrollIntoView({behavior:'smooth'});
+}
+function closeSubject(){
+document.getElementById('details').style.display='none';
+}
+function adminLogin(){
+let code=prompt('أدخل رمز المشرف');
+if(code===''){
+alert('لم يتم إدخال الرمز');
+return;
+}
+alert('تسجيل الدخول الآمن غير مفعل بعد. سنربطه بحساب المشرف في Supabase قبل استخدام لوحة الإدارة.');
+}
+function addSubject(){
+let name=document.getElementById('newSubject').value.trim();
+let year=Number(document.getElementById('newYear').value);
+if(!name){alert('اكتب اسم المادة');return;}
+subjects.push({name,year});
+document.getElementById('newSubject').value='';
+renderSubjects();
+document.getElementById('adminSubjects').textContent='تمت الإضافة في هذه الجلسة فقط.';
+}
+</script>
+</body>
+</html>
